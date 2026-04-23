@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PathFinder – Shortest Path Algorithm Visualizer</title>
+  <meta name="description" content="Interactive visualization of shortest path algorithms including Dijkstra, A*, BFS, DFS, and Bellman-Ford on dense graphs.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header" id="app-header">
+      <div class="header-left">
+        <h1 class="logo">◇ PathFinder</h1>
+        <span class="subtitle">Shortest Path Algorithm Visualizer</span>
+      </div>
+      <div class="header-right">
+        <span class="badge" id="node-count">0 nodes</span>
+        <span class="separator">•</span>
+        <span class="badge" id="edge-count">0 edges</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+
+        <!-- Algorithm Selection -->
+        <section class="panel" id="panel-algorithm">
+          <h3 class="panel-title">Algorithm</h3>
+          <div class="algo-grid" id="algo-grid">
+            <button class="algo-btn active" data-algo="dijkstra" id="algo-dijkstra">Dijkstra</button>
+            <button class="algo-btn" data-algo="aStar" id="algo-astar">A*</button>
+            <button class="algo-btn" data-algo="bfs" id="algo-bfs">BFS</button>
+            <button class="algo-btn" data-algo="dfs" id="algo-dfs">DFS</button>
+            <button class="algo-btn wide" data-algo="bellmanFord" id="algo-bellman">Bellman-Ford</button>
+          </div>
+          <div class="algo-info" id="algo-info">
+            <p class="algo-desc" id="algo-description">Greedy algorithm using a priority queue. Guarantees shortest path with non-negative weights.</p>
+            <p class="algo-complexity">Time: <span id="algo-complexity">O((V + E) log V)</span></p>
+          </div>
+        </section>
+
+        <!-- Source / Target Selection -->
+        <section class="panel" id="panel-nodes">
+          <h3 class="panel-title">Nodes</h3>
+          <div class="form-group">
+            <label class="label source-label" for="source-select">⬤ Source</label>
+            <select id="source-select" class="select">
+              <option value="">Click a node or select…</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="label target-label" for="target-select">⬤ Target</label>
+            <select id="target-select" class="select">
+              <option value="">Click a node or select…</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Controls -->
+        <section class="panel" id="panel-controls">
+          <h3 class="panel-title">Controls</h3>
+          <div class="controls" id="controls">
+            <button class="ctrl-btn primary" id="btn-run" title="Run Algorithm">▶ Run</button>
+            <button class="ctrl-btn" id="btn-step" title="Step Forward">⏭ Step</button>
+            <button class="ctrl-btn" id="btn-pause" title="Pause" disabled>⏸ Pause</button>
+            <button class="ctrl-btn" id="btn-skip" title="Skip to End">⏩ Skip</button>
+            <button class="ctrl-btn danger full-width" id="btn-reset" title="Reset">↺ Reset</button>
+          </div>
+          <div class="speed-control">
+            <label class="label">Speed <span id="speed-value" class="speed-val">150ms</span></label>
+            <input type="range" id="speed-slider" class="slider" min="5" max="800" value="150" step="5">
+            <div class="slider-labels">
+              <span>Fast</span>
+              <span>Slow</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="panel" id="panel-stats">
+          <h3 class="panel-title">Statistics</h3>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-value" id="stat-visited">0</span>
+              <span class="stat-label">Visited</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="stat-explored">0</span>
+              <span class="stat-label">Edges</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="stat-path-length">—</span>
+              <span class="stat-label">Path Cost</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="stat-path-nodes">—</span>
+              <span class="stat-label">Path Hops</span>
+            </div>
+            <div class="stat-item full-width">
+              <span class="stat-value" id="stat-steps">0</span>
+              <span class="stat-label">Total Steps</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Graph Import / Export -->
+        <section class="panel" id="panel-graph">
+          <h3 class="panel-title">Graph</h3>
+          <div class="graph-actions">
+            <button class="action-btn" id="btn-import" title="Import graph from JSON file">📂 Import JSON</button>
+            <button class="action-btn" id="btn-export" title="Export current graph as JSON">💾 Export JSON</button>
+            <button class="action-btn" id="btn-preset" title="Reload the built-in preset graph">🔄 Load Preset</button>
+          </div>
+        </section>
+
+        <!-- Legend -->
+        <section class="panel" id="panel-legend">
+          <h3 class="panel-title">Legend</h3>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-dot source"></span> Source</div>
+            <div class="legend-item"><span class="legend-dot target"></span> Target</div>
+            <div class="legend-item"><span class="legend-dot enqueued"></span> In Queue</div>
+            <div class="legend-item"><span class="legend-dot visiting"></span> Processing</div>
+            <div class="legend-item"><span class="legend-dot visited"></span> Visited</div>
+            <div class="legend-item"><span class="legend-dot path"></span> Shortest Path</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Canvas Area -->
+      <div class="canvas-container" id="canvas-container">
+        <canvas id="graph-canvas"></canvas>
+        <div class="canvas-hint" id="canvas-hint">Scroll to zoom · Drag to pan · Click nodes to select source / target</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Notifications -->
+  <div class="notifications" id="notifications"></div>
+
+  <!-- Hidden file input for import -->
+  <input type="file" id="file-input" accept=".json,application/json" hidden>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
